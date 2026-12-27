@@ -12,6 +12,7 @@ const initiatePayment = async (studentId: string, enrollmentId: string) => {
     include: { offering: { include: { course: true } } },
   });
   if (!enrollment) throw new AppError(404, "Enrollment not found");
+  if (enrollment.status === "CANCELLED") throw new AppError(400, "This enrollment is cancelled");
   if (enrollment.paymentStatus === "PAID") throw new AppError(400, "This enrollment is already paid");
 
   const amountCents = enrollment.offering.course.credits * FEE_PER_CREDIT_CENTS;
@@ -81,12 +82,15 @@ const handleWebhook = async (rawBody: Buffer, signature: string) => {
   }
 };
 
-const getPaymentById = async (id: string) => {
+const getPaymentById = async (id: string, user: { id: string; role: string }) => {
   const payment = await prisma.payment.findUnique({
     where: { id },
     include: { enrollment: { include: { offering: { include: { course: true } } } } },
   });
   if (!payment) throw new AppError(404, "Payment not found");
+  if (user.role !== "ADMIN" && payment.studentId !== user.id) {
+    throw new AppError(403, "You do not have permission to view this payment");
+  }
   return payment;
 };
 

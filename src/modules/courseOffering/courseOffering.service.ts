@@ -31,8 +31,8 @@ const createOffering = async (payload: {
 };
 
 const getAllOfferings = async (query: { semesterId?: string; facultyId?: string; page?: string; limit?: string }) => {
-  const page = Number(query.page) || 1;
-  const limit = Number(query.limit) || 10;
+   const page = Math.max(Math.floor(Number(query.page)) || 1, 1);
+  const limit = Math.min(Math.max(Math.floor(Number(query.limit)) || 10, 1), 100);
   const skip = (page - 1) * limit;
 
   const where: any = { deletedAt: null };

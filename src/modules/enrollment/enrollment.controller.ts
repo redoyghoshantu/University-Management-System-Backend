@@ -13,7 +13,7 @@ const getMyEnrollments = catchAsync(async (req, res) => {
 });
 
 const getSingleEnrollment = catchAsync(async (req, res) => {
-  const result = await EnrollmentServices.getSingleEnrollment(req.params.id as string);
+    const result = await EnrollmentServices.getSingleEnrollment(req.params.id as string, req.user!);
   sendResponse(res, { statusCode: 200, success: true, message: "Enrollment retrieved successfully", data: result });
 });
 

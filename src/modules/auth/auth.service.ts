@@ -3,6 +3,7 @@ import prisma from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { generateAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import { createAuditLog } from "../../utils/auditLog.js";
+import { isLoggedOut } from "../../utils/session.js";
 
 const registerUser = async (payload: {
   name: string;
@@ -73,6 +74,10 @@ const refreshAccessToken = async (refreshToken: string) => {
   const user = await prisma.user.findUnique({ where: { id: decoded.id, deletedAt: null } });
   if (!user) {
     throw new AppError(404, "User not found");
+  }
+
+    if (await isLoggedOut(user.id, decoded.iat)) {
+    throw new AppError(401, "Session expired. Please log in again");
   }
 
   const newAccessToken = generateAccessToken({ id: user.id, role: user.role });

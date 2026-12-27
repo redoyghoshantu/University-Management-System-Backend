@@ -25,7 +25,7 @@ const webhook = async (req: Request, res: Response) => {
 };
 
 const getPaymentById = catchAsync(async (req, res) => {
-  const result = await PaymentServices.getPaymentById(req.params.id as string);
+    const result = await PaymentServices.getPaymentById(req.params.id as string, req.user!);
   sendResponse(res, { statusCode: 200, success: true, message: "Payment retrieved successfully", data: result });
 });
 
