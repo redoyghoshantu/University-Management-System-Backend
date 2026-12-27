@@ -8,7 +8,7 @@ const router = Router();
 
 router.post("/", auth("ADMIN"), validateRequest(createOfferingSchema), CourseOfferingControllers.createOffering);
 router.get("/", CourseOfferingControllers.getAllOfferings);
-router.get("/my-offerings", auth("FACULTY"), CourseOfferingControllers.getMyOfferings); // ⚠️ এই route অবশ্যই /:id এর আগে বসাতে হবে
+router.get("/my-offerings", auth("FACULTY"), CourseOfferingControllers.getMyOfferings); // This route must be add before /:id 
 router.get("/:id/roster", auth("FACULTY", "ADMIN"), CourseOfferingControllers.getRoster);
 router.get("/:id", CourseOfferingControllers.getSingleOffering);
 router.patch("/:id", auth("ADMIN"), validateRequest(updateOfferingSchema), CourseOfferingControllers.updateOffering);
