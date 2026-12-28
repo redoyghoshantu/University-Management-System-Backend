@@ -49,6 +49,7 @@ app.use("/api/v1/admin", AdminRoutes);
 app.use("/api/v1/exams", ExamRoutes);
 app.use("/api/v1/results", ResultRoutes);
 
+app.get("/health", (req, res) => res.send("OK"))
 app.use((req, res, next) => {
   next(new AppError(404, "Route not found"));
 });

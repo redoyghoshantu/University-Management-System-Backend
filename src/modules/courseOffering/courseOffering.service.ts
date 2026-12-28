@@ -2,6 +2,8 @@ import prisma from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { createAuditLog } from "../../utils/auditLog.js";
 
+
+const activeEnrollments = { where: { deletedAt: null, status: { in: ["PENDING" as const, "CONFIRMED" as const] } } };
 const createOffering = async (payload: {
   courseId: string; semesterId: string; facultyId: string; capacity?: number;
 }) => {
@@ -46,7 +48,7 @@ const getAllOfferings = async (query: { semesterId?: string; facultyId?: string;
         course: { select: { title: true, code: true, credits: true } },
         semester: { select: { name: true } },
         faculty: { select: { name: true, email: true } },
-        _count: { select: { enrollments: true } },
+        _count: { select: { enrollments: activeEnrollments } },
       },
     }),
     prisma.courseOffering.count({ where }),
@@ -86,7 +88,7 @@ const deleteOffering = async (id: string, userId: string) => {
 const getMyOfferings = async (facultyId: string) => {
   return prisma.courseOffering.findMany({
     where: { facultyId, deletedAt: null },
-    include: { course: true, semester: true, _count: { select: { enrollments: true } } },
+    include: { course: true, semester: true, _count: { select: { enrollments: activeEnrollments } } },
   });
 };
 
